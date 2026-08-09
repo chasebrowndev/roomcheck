@@ -1,0 +1,17 @@
+[Unit]
+Description=Room cleanliness check (capture, judge, notify)
+Documentation=https://github.com/chasebrowndev/roomcheck
+# Needs the network for the notification; the camera is local.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+ExecStart=@PYTHON@ @REPO@/roomcheck.py check
+# `claude` and `ffmpeg` are resolved from PATH, and systemd's default PATH is
+# narrower than a login shell's. install.sh bakes in whatever it found.
+Environment=PATH=@PATH@
+# A capture plus judge is ~25s; this is a generous ceiling that still stops a
+# hung run from overlapping the next hour's fire.
+TimeoutStartSec=600

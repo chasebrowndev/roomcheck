@@ -1,0 +1,17 @@
+[Unit]
+Description=Hourly room check trigger
+
+[Timer]
+# Fires every hour on the hour. The script decides whether a given run is a
+# real check: scheduled at the CHECK_HOURS from the config, or a nag re-check
+# at any hour while the room is flagged dirty. Every other run exits at once,
+# so an hourly wake-up is cheap.
+OnCalendar=*-*-* *:00:00
+# Catch up on a run missed while the machine was asleep or powered off.
+Persistent=true
+# Keeps the scheduled checks honest while avoiding a thundering-herd :00 fire.
+RandomizedDelaySec=60
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
